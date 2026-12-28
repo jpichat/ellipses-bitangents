@@ -1,48 +1,82 @@
+from __future__ import annotations
+
 from dataclasses import dataclass
+from typing import Optional
+
 import numpy as np
 
 
-@dataclass
+@dataclass(frozen=True)
 class Conic:
-    """Conic coefficients"""
+    """Conic defined by ax^2 + bxy + cy^2 + dx + ey + f = 0"""
 
-    a: float  # x^2
-    b: float  # xy (controls the angle of the ellipse)
-    c: float  # y^2
-    d: float  # x
-    e: float  # y
-    f: float  # cst
+    a: float
+    b: float
+    c: float
+    d: float
+    e: float
+    f: float
 
     @property
-    def coefs(self):
-        return [self.a, self.b, self.c, self.d, self.e, self.f]
+    def coefs(self) -> tuple[float, float, float, float, float, float]:
+        return (self.a, self.b, self.c, self.d, self.e, self.f)
+
+    def __iter__(self):
+        return iter(self.coefs)
+
+    def __len__(self) -> int:
+        return 6
 
 
-@dataclass
+@dataclass(frozen=True)
 class Ellipse:
-    """Ellipse parameters"""
+    """Ellipse defined by center, full axis lengths (diameters), and angle in degrees"""
 
-    xc: float  # centre x-coordinate
-    yc: float  # centre y-coordinate
+    xc: float
+    yc: float
     major_axis: float
     minor_axis: float
-    angle: float  # in degrees
+    angle: float = 0.0
 
     def to_conic(self) -> Conic:
-        """
-        ax^2 + bxy + cy^2 + dx + ey + f
-        """
         theta = np.deg2rad(self.angle)
-        mja = self.major_axis / 2
-        mna = self.minor_axis / 2
-        cos_t = np.cos(theta)
-        sin_t = np.sin(theta)
+        mja, mna = self.major_axis / 2.0, self.minor_axis / 2.0
+        ct, st = np.cos(theta), np.sin(theta)
 
-        A = (cos_t ** 2) / (mja ** 2) + (sin_t ** 2) / (mna ** 2)  # x^2
-        B = 2 * cos_t * sin_t * (1 / mja ** 2 - 1 / mna ** 2)  # xy
-        C = (sin_t ** 2) / mja ** 2 + (cos_t ** 2) / mna ** 2  # y^2
-        D = (-2 * A * self.xc) - (B * self.yc)  # x
-        E = (-B * self.xc) - (2 * C * self.yc)  # y
-        F = (A * self.xc ** 2) + (B * self.xc * self.yc) + (C * self.yc ** 2) - 1
+        a = ct**2 / mja**2 + st**2 / mna**2
+        b = 2.0 * ct * st * (1.0 / mja**2 - 1.0 / mna**2)
+        c = st**2 / mja**2 + ct**2 / mna**2
+        d = -2.0 * a * self.xc - b * self.yc
+        e = -b * self.xc - 2.0 * c * self.yc
+        f = a * self.xc**2 + b * self.xc * self.yc + c * self.yc**2 - 1.0
 
-        return Conic(a=A, b=B, c=C, d=D, e=E, f=F)
+        return Conic(float(a), float(b), float(c), float(d), float(e), float(f))
+
+
+@dataclass(frozen=True)
+class Bitangent:
+    """A finite-slope bitangent y = ux + v"""
+
+    u: float
+    v: float
+    residual: float
+    type: Optional[str] = None
+    tangency_point_1: Optional[tuple[float, float]] = None
+    tangency_point_2: Optional[tuple[float, float]] = None
+
+    @property
+    def line(self) -> tuple[float, float, float]:
+        """(a, b, c) for ax + by + c = 0"""
+        return (-self.u, 1.0, -self.v)
+
+
+@dataclass(frozen=True)
+class VerticalBitangent:
+    """A vertical bitangent x = const"""
+
+    x: float
+    type: str = "vertical"
+
+    @property
+    def line(self) -> tuple[float, float, float]:
+        return (1.0, 0.0, -self.x)
