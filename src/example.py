@@ -43,7 +43,7 @@ if __name__ == "__main__":
             sym = "OK"
         else:
             raise ValueError(f"Expected {expected}, got {solver.count}")
-        
+
         print(f"[{sym}] config '{title}': expected {expected}, got {solver.count}")
         print(solver.lines, "\n")
 

@@ -42,7 +42,7 @@ class ConicBitangentSolver:
 
     @timer
     def run(self, method: Method = "gep") -> "ConicBitangentSolver":
-        """Compute all bitangents. Returns self for chaining"""
+        """Run solver"""
         runners = {"gep": self._run_gep, "pep": self._run_pep}
         if method not in runners:
             raise ValueError(f"Unknown method: {method!r}")
