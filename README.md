@@ -3,7 +3,7 @@
 Fast computation of the bitangents (common tangents) of two ellipses (or any two conics) via a generalized eigenvalue problem.
 
 <p align="center">
-   <img src="img/fig.svg" width="400" />
+   <img src="img/fig.svg" width="550" />
 </p>
 
 
