@@ -12,7 +12,7 @@ Fast computation of the bitangents (common tangents) of two ellipses (or any two
 ## Install
 
 ```bash
-pip install requirement.txt
+pip install -r requirements.txt
 ```
 
 Run the examples:
